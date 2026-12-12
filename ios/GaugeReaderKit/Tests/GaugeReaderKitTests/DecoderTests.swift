@@ -60,3 +60,15 @@ final class DecoderTests: XCTestCase {
         XCTAssertEqual(p.y, 540, accuracy: 1e-6)
     }
 }
+
+final class LayoutGuardTests: XCTestCase {
+    func testMismatchedLayoutReturnsEmptyInsteadOfCrashing() {
+        // 2-class model output (4 + 2 + 12 = 18 channels) decoded with 1-class metadata
+        let data = [Float](repeating: 0.9, count: 18 * 4)
+        XCTAssertTrue(decodeRaw(data, channels: 18, anchors: 4, numClasses: 1, confThreshold: 0.25).isEmpty)
+    }
+
+    func testExpectedChannels() {
+        XCTAssertEqual(expectedChannels(numClasses: 1), 17)
+    }
+}

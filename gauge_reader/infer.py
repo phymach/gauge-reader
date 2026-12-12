@@ -11,6 +11,7 @@ from .reading import KEYPOINT_NAMES, compute_reading
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GAUGES = ROOT / "configs" / "gauges.yaml"
+NMS_IOU = 0.45  # shared with coreml_meta.decode_raw and the Swift decoder
 
 
 @dataclass
@@ -64,7 +65,7 @@ def read_image(model_path: str, image, gauges_path: str | Path = DEFAULT_GAUGES,
     model = _MODELS.get(model_path)
     if model is None:
         model = _MODELS[model_path] = YOLO(model_path)
-    res = model.predict(image, device="cpu", verbose=False, conf=min(conf_thres, 0.1))[0]
+    res = model.predict(image, device="cpu", verbose=False, conf=min(conf_thres, 0.1), iou=NMS_IOU)[0]
     if res.boxes is None or len(res.boxes) == 0:
         return []
     return readings_from_arrays(

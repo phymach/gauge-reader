@@ -32,10 +32,14 @@ private func iou(_ a: CGRect, _ b: CGRect) -> CGFloat {
     return inter / (a.width * a.height + b.width * b.height - inter + 1e-9)
 }
 
+/// Output channels for a model with `numClasses` classes: box (4) + class scores + 4 keypoints x (x, y, vis).
+public func expectedChannels(numClasses: Int) -> Int { 4 + numClasses + 12 }
+
 /// Decode the raw (1, C, A) output, flattened row-major as C x A. Mirrors coreml_meta.decode_raw.
+/// Returns [] when the layout does not match `numClasses` (wrong model or stale metadata).
 public func decodeRaw(_ data: [Float], channels: Int, anchors: Int, numClasses: Int,
                       confThreshold: Float, iouThreshold: Float = 0.45) -> [Detection] {
-    precondition(channels == 4 + numClasses + 12, "unexpected output layout")
+    guard channels == expectedChannels(numClasses: numClasses), data.count >= channels * anchors else { return [] }
     @inline(__always) func v(_ c: Int, _ a: Int) -> Float { data[c * anchors + a] }
 
     var cands: [Detection] = []
@@ -72,6 +76,7 @@ public func decodeRaw(_ data: [Float], channels: Int, anchors: Int, numClasses: 
 /// Read an MLMultiArray of shape (1, C, A) (Float32/Float16/Double, any strides) into a C x A array.
 public func flatten(_ m: MLMultiArray) -> (data: [Float], channels: Int, anchors: Int) {
     let shape = m.shape.map(\.intValue)
+    guard shape.count >= 2 else { return ([], 0, 0) }
     let strides = m.strides.map(\.intValue)
     let c = shape[shape.count - 2], a = shape[shape.count - 1]
     let sc = strides[strides.count - 2], sa = strides[strides.count - 1]

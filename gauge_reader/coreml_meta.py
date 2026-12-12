@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 from .config import GaugeSpec, gauges_to_json
+from .infer import NMS_IOU
 from .reading import KEYPOINT_NAMES
 
 OUTPUT_LAYOUT = ("[1, 4+nc+12, A]: cx,cy,w,h (640px), class scores, "
@@ -39,7 +40,7 @@ def _iou(box: np.ndarray, boxes: np.ndarray) -> np.ndarray:
     return inter / (area(box) + area(boxes) - inter + 1e-9)
 
 
-def decode_raw(output: np.ndarray, nc: int, conf_thres: float, iou_thres: float = 0.45):
+def decode_raw(output: np.ndarray, nc: int, conf_thres: float, iou_thres: float = NMS_IOU):
     """Raw (1, C, A) -> (boxes_xyxy (N,4), scores (N,), classes (N,), kpts (N,4,3)), class-aware greedy NMS."""
     p = np.asarray(output, np.float32)[0].T  # (A, C)
     cls_scores = p[:, 4:4 + nc]
@@ -87,7 +88,7 @@ def unletterbox_points(pts: np.ndarray, scale: float, pad: tuple[float, float]) 
 
 def readings_from_raw(output: np.ndarray, scale: float, pad: tuple[float, float],
                       gauges: dict[str, GaugeSpec], conf_thres: float = 0.25,
-                      kpt_thres: float = 0.5, iou_thres: float = 0.45):
+                      kpt_thres: float = 0.5, iou_thres: float = NMS_IOU):
     """Raw letterboxed model output -> GaugeReading list in original image coordinates."""
     from .infer import readings_from_arrays
 

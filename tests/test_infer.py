@@ -45,3 +45,19 @@ def test_two_gauges():
 def test_confidence_is_min_of_score_and_visibility():
     r = readings_from_arrays(*_arrays([_det(100, 270, vis=(0.9, 0.7, 0.95, 0.9))], [0.8]), GAUGES)
     assert r[0].confidence == pytest.approx(0.7)
+
+
+def test_nms_iou_same_on_every_path():
+    """Python eval (ultralytics predict), the Core ML reference decoder and Swift must share one IoU threshold."""
+    import inspect
+    import re
+    from pathlib import Path
+
+    from gauge_reader import coreml_meta, infer
+
+    assert infer.NMS_IOU == 0.45
+    assert inspect.signature(coreml_meta.decode_raw).parameters["iou_thres"].default == infer.NMS_IOU
+    assert inspect.signature(coreml_meta.readings_from_raw).parameters["iou_thres"].default == infer.NMS_IOU
+    assert "iou=NMS_IOU" in inspect.getsource(infer.read_image)
+    swift = (Path(__file__).resolve().parents[1] / "ios/GaugeReaderKit/Sources/GaugeReaderKit/Decoder.swift").read_text(encoding="utf-8")
+    assert re.search(r"iouThreshold: Float = 0\.45", swift)
