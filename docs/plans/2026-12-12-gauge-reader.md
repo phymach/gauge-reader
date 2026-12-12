@@ -163,8 +163,8 @@
 - Consumes: `load_gauges`, `gauges_to_json`
 - Produces:
   - `coreml_meta.build_metadata(gauges: dict[str,GaugeSpec], model_version: str) -> dict[str,str]`：鍵 `gauges`、`keypoints`、`version`、`description`、`output_layout`（字串 `"[1, 4+nc+12, A]: cx,cy,w,h (640px), class scores, then per-keypoint x,y,vis"`）
-  - **[Mac]** `python scripts/export_coreml.py --weights best.pt --gauges configs/gauges.yaml --imgsz 640 --out GaugeReader.mlpackage`：`YOLO(weights).export(format="coreml", imgsz=640, half=True, nms=False)`，再 `ct.models.MLModel(path)` 寫入 `build_metadata` 的結果與 `author/short_description/version` 後存到 `--out`。在 Windows 執行時立即以非零碼結束並印出「coremltools 需要 macOS 或 Linux，請在 Mac 上執行」。
-  - **[Mac]** `python scripts/verify_coreml.py --mlpackage GaugeReader.mlpackage --weights best.pt --images tests/assets/reference_thermometer.png datasets/gauge/images/val/<前 20 張>`：用 `MLModel.predict`（PIL 影像，letterbox 到 640）取原始輸出，在 Python 端解碼 + NMS 後交給 `readings_from_arrays`，與 `.pt` 的讀數逐張比較；通過條件：每張讀數差 ≤ 0.5 °C，且印出 metadata。
+  - **[Mac]** `python scripts/export_coreml.py --weights best.pt --gauges configs/gauges.yaml --imgsz 640 --out ThermometerModel.mlpackage`：`YOLO(weights).export(format="coreml", imgsz=640, half=True, nms=False)`，再 `ct.models.MLModel(path)` 寫入 `build_metadata` 的結果與 `author/short_description/version` 後存到 `--out`。在 Windows 執行時立即以非零碼結束並印出「coremltools 需要 macOS 或 Linux，請在 Mac 上執行」。
+  - **[Mac]** `python scripts/verify_coreml.py --mlpackage ThermometerModel.mlpackage --weights best.pt --images tests/assets/reference_thermometer.png datasets/gauge/images/val/<前 20 張>`：用 `MLModel.predict`（PIL 影像，letterbox 到 640）取原始輸出，在 Python 端解碼 + NMS 後交給 `readings_from_arrays`，與 `.pt` 的讀數逐張比較；通過條件：每張讀數差 ≤ 0.5 °C，且印出 metadata。
   - `coreml_meta.decode_raw(output: np.ndarray (1, C, A), nc: int, conf_thres: float, iou_thres: float = 0.45) -> tuple[boxes_xyxy, scores, classes, kpts]`（`verify_coreml.py` 與測試共用；Swift 端以此為參考實作）
 
 - [ ] **Step 1: 寫失敗測試** `tests/test_coreml_meta.py`（Windows 可跑）：

@@ -1,6 +1,6 @@
 """Check the .mlpackage against the .pt model on the same images.  ** Run on macOS. **
 
-python scripts/verify_coreml.py --mlpackage GaugeReader.mlpackage --weights best.pt \
+python scripts/verify_coreml.py --mlpackage ThermometerModel.mlpackage --weights best.pt \
     --images tests/assets/reference_thermometer.png datasets/gauge/images/val/val_0000*.jpg
 Passes when every reading differs by <= 0.5 between Core ML and PyTorch.
 """
