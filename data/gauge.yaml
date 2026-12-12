@@ -1,0 +1,8 @@
+# Ultralytics dataset config. `path` is relative to this file (resolved by scripts/train.py).
+path: ../datasets/gauge
+train: images/train
+val: images/val
+kpt_shape: [4, 3]   # center, tip, min, max
+flip_idx: [0, 1, 2, 3]
+names:
+  0: thermometer_0_100c
