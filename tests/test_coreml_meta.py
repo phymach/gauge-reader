@@ -90,12 +90,14 @@ def test_raw_decode_matches_ultralytics():
     if not os.path.exists(model_path):
         pytest.skip("no trained model; set GAUGE_MODEL")
     gauges = load_gauges(ROOT / "configs" / "gauges.yaml")
-    net = YOLO(model_path).model.float().eval()
+    yolo = YOLO(model_path)
+    imgsz = int(yolo.overrides.get("imgsz", 640))  # Core ML is exported at the training size
+    net = yolo.model.float().eval()
     imgs = sorted((ROOT / "datasets").glob("gauge*/images/val/*.jpg"))[:5]
     assert imgs
     for p in imgs:
         img = cv2.imread(str(p))
-        lb, scale, pad = letterbox(img, 640)
+        lb, scale, pad = letterbox(img, imgsz)
         x = torch.from_numpy(lb[..., ::-1].copy()).permute(2, 0, 1)[None].float() / 255
         with torch.no_grad():
             raw = net(x)[0].numpy()
