@@ -1,0 +1,8 @@
+# Gauge types. Order = model class id order (0, 1, ...).
+# direction: sweep from the min mark to the max mark, as seen on screen.
+gauges:
+  thermometer_0_100c:
+    min_value: 0
+    max_value: 100
+    unit: "°C"
+    direction: cw
