@@ -1,6 +1,6 @@
 """Convert the trained .pt model to a Core ML model package for iOS.  ** Run on macOS. **
 
-python scripts/export_coreml.py --weights best.pt --gauges configs/gauges.yaml --imgsz 640 --out GaugeReader.mlpackage
+python scripts/export_coreml.py --weights best.pt --gauges configs/gauges.yaml --imgsz 320 --out GaugeReader.mlpackage
 
 coremltools has no Windows build (saving an mlprogram fails there with "BlobWriter not loaded").
 """
@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--weights", required=True)
     ap.add_argument("--gauges", default=str(ROOT / "configs" / "gauges.yaml"))
-    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--imgsz", type=int, default=320, help="must match training imgsz")
     ap.add_argument("--out", default="GaugeReader.mlpackage")
     ap.add_argument("--version", default="1.0.0")
     ap.add_argument("--fp32", action="store_true", help="keep FP32 weights (default FP16)")

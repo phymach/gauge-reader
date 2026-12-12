@@ -1,6 +1,6 @@
 """Train the YOLO-pose gauge model (CPU).
 
-python scripts/train.py --data data/gauge.yaml --model yolo11n-pose.pt --epochs 60 --imgsz 640 --batch 16 --name gauge
+python scripts/train.py --data data/gauge.yaml --model yolo11n-pose.pt --epochs 40 --imgsz 320 --batch 16 --name gauge
 Weights end up in runs/pose/<name>/weights/best.pt
 """
 from __future__ import annotations
@@ -48,8 +48,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(ROOT / "data" / "gauge.yaml"))
     ap.add_argument("--model", default="yolo11n-pose.pt")
-    ap.add_argument("--epochs", type=int, default=60)
-    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--imgsz", type=int, default=320)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--name", default="gauge")
     ap.add_argument("--fraction", type=float, default=1.0)

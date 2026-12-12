@@ -15,3 +15,10 @@ def test_vectors_match():
     for c in cases:
         got = compute_reading(c["kpts"], GaugeSpec(**c["spec"]))
         assert got == pytest.approx(c["expected"], abs=1e-6), c["name"]
+
+
+def test_swift_copy_in_sync():
+    swift = Path(__file__).resolve().parents[1] / "ios/GaugeReaderKit/Tests/GaugeReaderKitTests/Resources"
+    assert json.loads((swift / "reading_vectors.json").read_text(encoding="utf-8")) == \
+        json.loads(VEC.read_text(encoding="utf-8")), "run scripts/make_decoder_vectors.py"
+    assert (swift / "decoder_vectors.json").exists()
